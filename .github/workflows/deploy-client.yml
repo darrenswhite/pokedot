@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/deploy-client.yml'
       - 'client/**'
       - '!client/**.md'
 
