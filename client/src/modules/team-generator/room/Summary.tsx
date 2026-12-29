@@ -1,4 +1,4 @@
-import {BarChart} from '@mui/icons-material';
+import {BarChart, Download} from '@mui/icons-material';
 import {Button, Grid, Typography} from '@mui/material';
 import {useRouter} from 'next/router';
 import React, {ReactElement, useContext} from 'react';
@@ -16,6 +16,7 @@ import {PMatrixTable} from '../../table/PMatrixTable';
 import {TeamGeneratorContext} from '../TeamGeneratorProvider';
 
 import {RoomLayout} from './RoomLayout';
+import {teamResultsCsv} from './teamResultsCsv';
 
 const renderPoolCell = (value: PValue): ReactElement => {
   return <span>#{Number(value) + 1}</span>;
@@ -54,6 +55,19 @@ export const Summary: React.FC = () => {
     mapValue: mapSpeciesValue,
   };
 
+  const exportCsv = () => {
+    const csv = teamResultsCsv(
+      Object.values(state.players),
+      state.options.pools.length
+    );
+    const file = new Blob(['\uFEFF', csv], {type: 'text/csv;charset=utf-8'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'team-results.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+
   const viewTeam = () => {
     const player = state.players[room.sessionId];
 
@@ -90,11 +104,20 @@ export const Summary: React.FC = () => {
           />
         </Grid>
 
-        <Grid container item xs={12} justifyContent="center">
+        <Grid container item xs={12} justifyContent="center" gap={2}>
           <Grid item>
             <Button variant="contained" onClick={viewTeam} color="primary">
               <BarChart />
               Import To Team Analysis
+            </Button>
+          </Grid>
+          <Grid item>
+            <Button
+              variant="outlined"
+              startIcon={<Download />}
+              onClick={exportCsv}
+            >
+              Export CSV
             </Button>
           </Grid>
         </Grid>
